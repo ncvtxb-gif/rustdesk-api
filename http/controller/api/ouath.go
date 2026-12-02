@@ -184,7 +184,23 @@ func (o *Oauth) OidcAuthQuery(c *gin.Context) {
 }
 
 func isEnterpriseWindowsCandidate(cfg *config.DeviceIdentity, request *api.OidcAuthRequest) bool {
-	return cfg.Enabled && strings.EqualFold(strings.TrimSpace(request.DeviceInfo.Os), "windows") && request.DeviceInfo.Type == cfg.EnterpriseClientType
+	if !cfg.Enabled {
+		return false
+	}
+	platform := strings.ToLower(strings.TrimSpace(request.DeviceInfo.Os))
+	if platform == "windows" {
+		return request.DeviceInfo.Type == cfg.EnterpriseClientType
+	}
+	return isManagedDesktopPlatform(platform) && request.DeviceInfo.Type == "enterprise-macos"
+}
+
+func isManagedDesktopPlatform(platform string) bool {
+	switch strings.ToLower(strings.TrimSpace(platform)) {
+	case "windows", "macos", "mac os", "mac":
+		return true
+	default:
+		return false
+	}
 }
 
 func oidcProviderAllowed(cfg *config.DeviceIdentity, op string) bool {

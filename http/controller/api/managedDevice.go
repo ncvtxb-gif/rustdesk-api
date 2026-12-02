@@ -2,7 +2,6 @@ package api
 
 import (
 	"net/http"
-	"strings"
 
 	"github.com/gin-gonic/gin"
 	request "github.com/lejianwen/rustdesk-api/v2/http/request/api"
@@ -44,7 +43,7 @@ func (m *ManagedDevice) SetAuthenticationHash(c *gin.Context) {
 
 func (m *ManagedDevice) Bootstrap(c *gin.Context) {
 	form := &request.ManagedDeviceBootstrap{}
-	if err := c.ShouldBindJSON(form); err != nil || !strings.EqualFold(strings.TrimSpace(form.Platform), "windows") {
+	if err := c.ShouldBindJSON(form); err != nil || !isManagedDesktopPlatform(form.Platform) {
 		response.Error(c, response.TranslateMsg(c, "ParamsError"))
 		return
 	}

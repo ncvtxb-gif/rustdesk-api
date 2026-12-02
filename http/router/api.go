@@ -22,6 +22,7 @@ func ApiInit(g *gin.Engine) {
 	g.LoadHTMLGlob("resources/templates/*")
 
 	frg := g.Group("/api")
+	api.ClientUpdateRoutes(frg)
 
 	{
 		i := &api.Index{}

@@ -20,6 +20,10 @@ func TestEnterpriseWindowsRequestRequiresConfiguredClientAndUUID(t *testing.T) {
 		{"empty uuid", request.OidcAuthRequest{DeviceInfo: request.DeviceInfoInLogin{Os: "Windows", Type: "enterprise-windows"}}, false},
 		{"ordinary windows", request.OidcAuthRequest{Uuid: "machine-a", DeviceInfo: request.DeviceInfoInLogin{Os: "Windows", Type: "app"}}, false},
 		{"mac", request.OidcAuthRequest{Uuid: "machine-a", DeviceInfo: request.DeviceInfoInLogin{Os: "Mac OS", Type: "enterprise-windows"}}, false},
+		{"enterprise macos", request.OidcAuthRequest{Uuid: "machine-a", DeviceInfo: request.DeviceInfoInLogin{Os: "Mac OS", Type: "enterprise-macos"}}, true},
+		{"enterprise macos empty uuid", request.OidcAuthRequest{DeviceInfo: request.DeviceInfoInLogin{Os: "macos", Type: "enterprise-macos"}}, false},
+		{"macos ordinary client", request.OidcAuthRequest{Uuid: "machine-a", DeviceInfo: request.DeviceInfoInLogin{Os: "macos", Type: "client"}}, false},
+		{"linux masquerading as macos", request.OidcAuthRequest{Uuid: "machine-a", DeviceInfo: request.DeviceInfoInLogin{Os: "linux", Type: "enterprise-macos"}}, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -27,6 +31,19 @@ func TestEnterpriseWindowsRequestRequiresConfiguredClientAndUUID(t *testing.T) {
 				t.Fatalf("got %v, want %v", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestManagedDesktopBootstrapPlatformAllowlist(t *testing.T) {
+	for _, platform := range []string{"windows", "macos", "Mac OS", "mac"} {
+		if !isManagedDesktopPlatform(platform) {
+			t.Fatalf("rejected supported platform %q", platform)
+		}
+	}
+	for _, platform := range []string{"", "linux", "ios", "android"} {
+		if isManagedDesktopPlatform(platform) {
+			t.Fatalf("accepted unsupported platform %q", platform)
+		}
 	}
 }
 
